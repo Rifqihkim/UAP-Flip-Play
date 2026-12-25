@@ -12,7 +12,7 @@ Aplikasi katalog dan manajemen konten media digital (**Movie**, **Series**, **An
 ## Teknologi yang Digunakan
 
 - **Backend:** PHP 8.2+, Laravel 12, `php-open-source-saver/jwt-auth`
-- **Database:** SQLite (default di `.env.example`) atau MySQL (via Laragon)
+- **Database:** MySQL (melalui Laragon)
 - **Frontend:** HTML5, CSS3, Vanilla JavaScript (Fetch API, `FormData`, `localStorage`)
 - **Pengujian & Tools:** Postman, VS Code (ekstensi Live Server), Git & GitHub
 
@@ -47,9 +47,8 @@ flipplay_mod5/
 
 ## Prasyarat
 
-- PHP 8.2 atau lebih baru
+- **Laragon** (sudah mencakup PHP 8.2+, MySQL, dan HeidiSQL / phpMyAdmin)
 - Composer
-- Laragon (opsional jika menggunakan database MySQL)
 - Browser modern dengan DevTools
 - VS Code dengan ekstensi **Live Server**
 - Postman (untuk pengujian endpoint API langsung)
@@ -65,7 +64,13 @@ cd flipplay_mod5
 composer install
 ```
 
-### 2. Siapkan File Environment (`.env`)
+### 2. Buat Database MySQL di Laragon
+
+1. Buka **Laragon**, lalu klik **Start All** (atau nyalakan service **MySQL**).
+2. Klik tombol **Database** untuk membuka HeidiSQL (atau buka phpMyAdmin).
+3. Buat database baru bernama `flipplay_mod5`.
+
+### 3. Siapkan File Environment (`.env`)
 
 Salin template `.env.example` menjadi `.env`, lalu generate `APP_KEY` dan `JWT_SECRET`:
 
@@ -75,7 +80,7 @@ php artisan key:generate
 php artisan jwt:secret
 ```
 
-Pastikan variabel berikut di `.env` sudah sesuai:
+Pastikan variabel berikut di `.env` sudah sesuai dengan MySQL Laragon:
 
 ```env
 APP_NAME=FlipPlay
@@ -83,34 +88,18 @@ APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://localhost:8000
 
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=flipplay_mod5
+DB_USERNAME=root
+DB_PASSWORD=
+
 FILESYSTEM_DISK=public
 JWT_TTL=60
 ```
 
 > **Penting:** `APP_URL` wajib menyertakan port `:8000` saat dijalankan dengan `php artisan serve`, agar `thumbnail_url` dari `asset('storage/...')` mengarah ke `http://localhost:8000/storage/...` dan tidak error `404` ke port `80`.
-
-### 3. Konfigurasi Database (Pilih Salah Satu)
-
-- **Opsi A — SQLite (default di `.env.example`, tanpa perlu menyalakan MySQL):**
-  Pastikan di `.env` hanya `DB_CONNECTION=sqlite` yang aktif (hapus atau beri tanda `#` pada `DB_DATABASE` agar Laravel otomatis memakai `database/database.sqlite`). Lalu buat file databasenya jika belum ada:
-  ```bash
-  # Git Bash / Linux / macOS
-  touch database/database.sqlite
-
-  # Windows PowerShell
-  New-Item database/database.sqlite
-  ```
-
-- **Opsi B — MySQL (Laragon):**
-  Nyalakan **MySQL** di Laragon, buat database baru bernama `flipplay_mod5` melalui HeidiSQL / phpMyAdmin, lalu ubah `.env` menjadi:
-  ```env
-  DB_CONNECTION=mysql
-  DB_HOST=127.0.0.1
-  DB_PORT=3306
-  DB_DATABASE=flipplay_mod5
-  DB_USERNAME=root
-  DB_PASSWORD=
-  ```
 
 ### 4. Konfigurasi CORS (`config/cors.php`)
 
@@ -155,13 +144,16 @@ Jika backend berjalan di host atau port lain, cukup ubah satu baris tersebut.
 
 ## Cara Menjalankan Proyek
 
-1. **Jalankan Backend (Laravel API):**
+1. **Nyalakan Database (Laragon):**
+   Buka Laragon dan pastikan service **MySQL** dalam status aktif.
+
+2. **Jalankan Backend (Laravel API):**
    ```bash
    php artisan serve
    ```
    API aktif di `http://localhost:8000/api`.
 
-2. **Jalankan Frontend:**
+3. **Jalankan Frontend:**
    Buka folder proyek di VS Code, klik kanan file `frontend/index.html`, lalu pilih **Open with Live Server**.
    - Jika VS Code membuka root `flipplay_mod5/`: akses di `http://127.0.0.1:5500/frontend/index.html`.
    - Jika VS Code membuka langsung folder `frontend/`: akses di `http://127.0.0.1:5500/index.html`.
@@ -262,7 +254,7 @@ Base URL: `http://localhost:8000/api`
 
 ## Pengujian API dengan Postman
 
-1. Pastikan `php artisan serve` sedang aktif.
+1. Pastikan MySQL di Laragon dan `php artisan serve` sedang aktif.
 2. Import file koleksi Postman proyek ini (hasil export koleksi pengujian API FlipPlay / `DEMO 5`) ke aplikasi Postman.
 3. Atur URL request ke `http://localhost:8000/api/...` dan jalankan login terlebih dahulu untuk mendapatkan Bearer token sesuai role (`user` atau `creator`).
 4. Gunakan Postman untuk memverifikasi skenario sisi server yang tidak muncul di UI, seperti akses tanpa token (`401`), akses `user` ke endpoint creator (`403`), duplikat koleksi (`409`), upload file tidak valid (`422`), ID tidak ada (`404`), dan token lama yang ditolak setelah logout (`401`).
